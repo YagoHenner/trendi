@@ -1,0 +1,91 @@
+# CLAUDE.md — contexto do projeto Trendi
+
+Este arquivo guarda o contexto para continuar o desenvolvimento com o Claude Code em qualquer máquina.
+**Mantenha-o atualizado**: ao fim de cada sessão relevante, atualize "Estado atual" e "Próximos passos".
+
+## Regras do repositório (obrigatórias)
+
+- **Nunca** adicionar `Co-Authored-By: Claude ...` nem "Generated with Claude Code" em commits ou PRs.
+  O autor do projeto pediu isso explicitamente. `.claude/settings.json` já desliga a atribuição; mesmo assim, não escreva essas linhas manualmente.
+- Idioma: código, comentários, docs e UI em **português (pt-BR)**.
+- Escopo **simples**: trabalho de faculdade (disciplina de Sistemas de Apoio à Decisão, UFS).
+  O objetivo é mostrar o funcionamento de um SAD e do Streamlit. Evite overengineering.
+- Commits: Conventional Commits, com `type` em inglês (feat, fix, docs, test, chore, refactor) e a descrição em português.
+- Banco acessado com **psycopg2 e SQL direto, sem ORM**, como foi definido nos slides do projeto.
+- **Modo demo é a prioridade**: dados simulados são o padrão (`run_etl` sem flag) e a coleta real é opcional (`--real`).
+- **Sem cadastro de usuário**: os gestores são perfis fictícios pré-carregados de `etl/catalogo.py` (`PERFIS`), e a página Perfil só permite escolher um deles. Não reintroduza cadastro/login.
+
+## O que é
+
+SAD para administradores de páginas em redes sociais. Ele responde a três perguntas:
+1. **Onde investir?** Ranking de plataformas por relevância, com pesos ajustáveis (what-if).
+2. **Sobre o que falar?** Assuntos do segmento em alta.
+3. **Quando postar?** Mapa de calor do engajamento por dia/horário.
+
+Pipeline: YouTube Data API v3 + Google Trends (pytrends) → ETL Python/pandas (cron) → PostgreSQL → Streamlit + Plotly.
+
+## Arquitetura (clássica de SAD)
+
+O projeto é um **MVP** (produto mínimo viável). A organização segue os três subsistemas clássicos de um SAD,
+mais o pipeline de ingestão. Não use MVC: a camada de controllers foi removida de propósito.
+Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL usa `dados` e `modelos`.
+`modelos` não importa nada do projeto.
+
+- `dados/` — **subsistema de dados**.
+  - `conexao.py`: psycopg2 e os helpers `consultar` (devolve DataFrame), `executar` e `inserir_lote`.
+  - `dimensoes.py`, `fatos.py`: consultas SQL.
+  - `schema.sql`: o esquema.
+- `modelos/` — **base de modelos**: funções pandas puras, sem banco e sem Streamlit, testáveis isoladamente.
+  - `relevancia.py`: **regra central**. Faz a média ponderada de adesão, interesse e engajamento (0..100); um critério sem dado tem o peso redistribuído. Também tem `ranking` e `recomendar`.
+  - `tendencias.py`: `em_alta`, que compara os últimos N meses com os N anteriores.
+  - `horarios.py`: `preparar`, `mapa` e `melhor_janela` (engajamento por dia e faixa de horário).
+- `interface/` — **subsistema de diálogo** (Streamlit).
+  - `app.py` registra `interface/paginas/*.py` via `st.navigation`.
+  - `cache.py`: leituras de `dados` com `st.cache_data`.
+  - `comum.py`: barra lateral; local e segmento ficam em `st.session_state`.
+  - Detalhe: a página Perfil grava `perfil_pendente`, e `comum.barra_lateral()` aplica esse valor **antes** de criar os widgets, porque o Streamlit não permite alterar a chave de um widget já desenhado.
+- `etl/` — **ingestão**.
+  - `catalogo.py`: dimensões fixas, termos monitorados e perfis fictícios.
+  - `extract.py`, `transform.py`, `load.py`.
+  - `demo.py`: dados simulados.
+  - `run_etl.py`: orquestrador. Ao fim, grava a tabela `relevancia` com os pesos padrão.
+- `dados/memoria.py`: mesma interface de `dimensoes` e `fatos`, mas com dados simulados em memória. É ativado por `TRENDI_SEM_BANCO=1` e escolhido em `interface/cache.py`. Também é usado pelos testes.
+- `tests/`: pytest (modelos, transform e AppTest de todas as páginas). `conftest.py` força `TRENDI_SEM_BANCO=1`.
+- `scripts/init_db.py`: **recria** o esquema (DROP + CREATE) e roda o ETL em modo demo.
+- `docs/der.md`: DER em Mermaid. `docs/analise-planejamento.md`: correções feitas sobre o planejamento original.
+
+## Decisões tomadas (e por quê)
+
+- `periodo_ref` é uma `DATE` com o 1º dia do mês (granularidade mensal).
+- A tabela `conteudo` foi criada para guardar vídeos e estatísticas, que não tinham lugar no esboço original.
+- `origem.simulado` marca os dados de demonstração. O painel avisa quando há dado simulado.
+- Adesão vem de `data/adesao.csv`, porque não há API pública. Os valores atuais são **ilustrativos** (origem "Simulado"). Substitua-os por números de relatório real e troque a coluna origem.
+- Local tem granularidade de país ou estado (`codigo_geo` no formato do Trends), porque nenhuma API entrega dados por cidade.
+- Fontes reais só cobrem o YouTube. As demais plataformas usam dados simulados.
+
+## Ambiente
+
+- Python 3.14 testado (venv em `.venv`, fora do git). Dependências em `requirements.txt`.
+- Postgres: `docker compose up -d` (usuário, senha e banco: `trendi`). `.env` a partir de `.env.example`.
+- Rodar sem banco: `TRENDI_SEM_BANCO=1 streamlit run app.py`.
+- Rodar com banco: `python -m scripts.init_db` e depois `streamlit run app.py`.
+- Testes: `pip install -r requirements-dev.txt && pytest -q`.
+
+## Estado atual
+
+- 2026-12-04: primeira versão completa (ETL real + demo, 5 páginas).
+  Testada a lógica e todas as páginas com dados em memória via `streamlit.testing.v1.AppTest`, com as funções de `dados/` substituídas por mocks.
+  **Ainda não testada contra um PostgreSQL real**: a máquina de desenvolvimento não tinha Postgres nem Docker.
+  O ETL real (Trends/YouTube) também ainda não foi executado.
+- 2026-12-04: "MVC" no pedido original era erro de digitação de **MVP**. O código foi reorganizado do MVC para a arquitetura de SAD (`dados/`, `modelos/`, `interface/`).
+- 2026-12-04: revisão de lacunas. Entraram o modo sem banco (`dados/memoria.py`), a suíte pytest (14 testes), a variação mensal da nota, o texto "Como a nota é calculada", a exportação do ranking em CSV e a pasta `logs/` para o cron.
+  Branches: `main` (só o README) e `development` (código). Commits em Conventional Commits, com o type em inglês e a descrição em pt-BR.
+- 2026-12-04: cadastro de usuário removido. Entraram perfis fictícios pré-carregados (coluna `usuario.pagina`) e o modo demo virou o padrão (`--real` para as APIs).
+
+## Próximos passos
+
+1. Subir o Postgres, rodar `python -m scripts.init_db` e validar SQL e telas de ponta a ponta.
+2. (Opcional) Obter `YOUTUBE_API_KEY` e testar `python -m etl.run_etl --real`.
+3. Preencher `data/adesao.csv` com dados de relatório real (ex.: DataReportal / Digital Brazil).
+4. Lacuna conhecida: a tabela `relevancia` é gravada pelo ETL, mas a interface não a lê (o painel recalcula com os pesos do gestor). Ela serve de histórico e para consultas SQL.
+5. Lacuna conhecida: depois de rodar `--real`, as ocorrências do YouTube vêm do Trends e as das outras plataformas continuam simuladas.
