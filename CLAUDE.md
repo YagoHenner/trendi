@@ -56,6 +56,8 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
 
 ## Decisões tomadas (e por quê)
 
+- **Identidade visual**: as cores vêm do logo (`assets/logo.png`): fundo `#0D1F3C`, teal `#2AC3B8`, laranja `#F1A25C` e texto `#F1F5FA`. O tema fica em `.streamlit/config.toml` e as constantes em `interface/comum.py`; `CORES_PLATAFORMA` fixa a mesma cor por plataforma em todos os gráficos. `assets/icone.png` é o pino recortado do logo (favicon e logo recolhido). A barra lateral usa o mesmo fundo do logo para que a imagem se funda a ela.
+
 - `periodo_ref` é uma `DATE` com o 1º dia do mês (granularidade mensal).
 - A tabela `conteudo` foi criada para guardar vídeos e estatísticas, que não tinham lugar no esboço original.
 - `origem.simulado` marca os dados de demonstração. O painel avisa quando há dado simulado.
@@ -81,9 +83,12 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
 - 2026-12-04: revisão de lacunas. Entraram o modo sem banco (`dados/memoria.py`), a suíte pytest (14 testes), a variação mensal da nota, o texto "Como a nota é calculada", a exportação do ranking em CSV e a pasta `logs/` para o cron.
   Branches: `main` (só o README) e `development` (código). Commits em Conventional Commits, com o type em inglês e a descrição em pt-BR.
 - 2026-12-04: cadastro de usuário removido. Entraram perfis fictícios pré-carregados (coluna `usuario.pagina`) e o modo demo virou o padrão (`--real` para as APIs).
+- 2026-12-04: identidade visual do logo aplicada (tema em `.streamlit/config.toml`, `assets/logo.png` e `assets/icone.png`, `st.logo` no lugar do título "Trendi", cores fixas por plataforma, ajustes de hover, datas e valores vazios nas tabelas).
+  Os 14 testes passam e o servidor sobe. **Falta o autor validar visualmente o novo tema no navegador** (reiniciar o `streamlit run` para recarregar o `config.toml`).
 
 ## Próximos passos
 
+0. Validar o tema visual no navegador e ajustar o que o autor apontar.
 1. Subir o Postgres, rodar `python -m scripts.init_db` e validar SQL e telas de ponta a ponta.
 2. (Opcional) Obter `YOUTUBE_API_KEY` e testar `python -m etl.run_etl --real`.
 3. Preencher `data/adesao.csv` com dados de relatório real (ex.: DataReportal / Digital Brazil).

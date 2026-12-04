@@ -1,14 +1,14 @@
 """View: escolha entre perfis fictícios de gestores. O perfil define local e segmento da análise."""
 import streamlit as st
 
-from interface import cache
+from interface import cache, comum
 
-st.title("Trendi")
+st.image(comum.LOGO, width=280)
 st.markdown(
     "Sistema de apoio à decisão para gestores de páginas em redes sociais: "
     "**em qual plataforma investir**, **sobre o que falar** e **quando postar**."
 )
-st.info("Modo demonstração: os perfis e os dados abaixo são fictícios.", icon="ℹ️")
+st.info("Modo demonstração: os perfis e os dados abaixo são fictícios.", icon=":material/info:")
 
 perfis = cache.perfis()
 if perfis.empty:

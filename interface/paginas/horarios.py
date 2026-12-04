@@ -23,7 +23,7 @@ if janela := horarios.melhor_janela(mapa):
     st.success(f"Melhor janela observada: **{dia}, {faixa}** (engajamento mediano de {engajamento:.1f}%).")
 
 st.subheader("Engajamento mediano (%) por dia e horário de publicação")
-fig = px.imshow(mapa, text_auto=".1f", aspect="auto", color_continuous_scale="Teal",
+fig = px.imshow(mapa, text_auto=".1f", aspect="auto", color_continuous_scale=comum.ESCALA_CALOR,
                 labels={"x": "Horário (Brasília)", "y": "", "color": "Engaj. %"})
 st.plotly_chart(fig, width="stretch")
 st.caption(f"{len(df)} conteúdos analisados · engajamento = (curtidas + comentários) / visualizações.")
@@ -31,6 +31,12 @@ st.caption(f"{len(df)} conteúdos analisados · engajamento = (curtidas + coment
 st.subheader("Conteúdos com maior engajamento")
 top = df.sort_values("engajamento_%", ascending=False).head(10)
 st.dataframe(
-    top[["titulo", "canal", "tendencia", "publicado_em", "visualizacoes", "engajamento_%"]].round({"engajamento_%": 2}),
+    top[["titulo", "canal", "tendencia", "publicado_em", "visualizacoes", "engajamento_%"]],
     width="stretch", hide_index=True,
+    column_config={
+        "titulo": "Título", "canal": "Canal", "tendencia": "Assunto",
+        "publicado_em": st.column_config.DatetimeColumn("Publicado em", format="DD/MM/YYYY HH:mm"),
+        "visualizacoes": st.column_config.NumberColumn("Visualizações", format="localized"),
+        "engajamento_%": st.column_config.NumberColumn("Engajamento", format="%.2f%%"),
+    },
 )

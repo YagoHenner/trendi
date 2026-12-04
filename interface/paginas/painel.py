@@ -69,8 +69,9 @@ with dir_:
     st.subheader("Composição da nota")
     detalhe = ranking.set_index("plataforma")[["nota_adesao", "nota_interesse", "nota_engajamento", "pontuacao"]]
     detalhe.columns = ["Adesão", "Interesse", "Engajamento", "Relevância"]
-    st.dataframe(detalhe.round(1), width="stretch")
-    st.caption("Célula vazia = critério sem dado; o peso dele é redistribuído.")
+    detalhe.index.name = "Plataforma"
+    st.dataframe(detalhe.map(lambda v: "—" if pd.isna(v) else f"{v:.1f}"), width="stretch")
+    st.caption("— = critério sem dado; o peso dele é redistribuído.")
     st.download_button(
         "Baixar ranking (CSV)", detalhe.round(1).to_csv().encode("utf-8"),
         file_name=f"ranking_{periodo:%Y-%m}.csv", mime="text/csv",
@@ -78,5 +79,6 @@ with dir_:
 
 st.subheader("Evolução da relevância")
 fig = px.line(hist, x="periodo_ref", y="pontuacao", color="plataforma", markers=True,
+              color_discrete_map=comum.CORES_PLATAFORMA,
               labels={"periodo_ref": "Mês", "pontuacao": "Relevância", "plataforma": "Plataforma"})
 st.plotly_chart(fig, width="stretch")

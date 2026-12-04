@@ -10,14 +10,15 @@ import streamlit as st
 
 from interface import comum
 
-st.set_page_config(page_title="Trendi · SAD para redes sociais", page_icon="📈", layout="wide")
+st.set_page_config(page_title="Trendi · SAD para redes sociais", page_icon=comum.ICONE, layout="wide")
+st.logo(comum.LOGO, icon_image=comum.ICONE, size="large")
 
 paginas = st.navigation([
-    st.Page("interface/paginas/perfil.py", title="Perfil", icon="👤", default=True),
-    st.Page("interface/paginas/painel.py", title="Onde investir", icon="🎯"),
-    st.Page("interface/paginas/tendencias.py", title="Tendências", icon="📈"),
-    st.Page("interface/paginas/horarios.py", title="Quando postar", icon="🕒"),
-    st.Page("interface/paginas/fontes.py", title="Dados e ETL", icon="🗄️"),
+    st.Page("interface/paginas/perfil.py", title="Perfil", icon=":material/person:", default=True),
+    st.Page("interface/paginas/painel.py", title="Onde investir", icon=":material/target:"),
+    st.Page("interface/paginas/tendencias.py", title="Tendências", icon=":material/trending_up:"),
+    st.Page("interface/paginas/horarios.py", title="Quando postar", icon=":material/schedule:"),
+    st.Page("interface/paginas/fontes.py", title="Dados e ETL", icon=":material/database:"),
 ])
 
 comum.barra_lateral()

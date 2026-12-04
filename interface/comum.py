@@ -1,10 +1,28 @@
 """Elementos compartilhados entre as páginas: contexto do gestor na barra lateral."""
+from pathlib import Path
+
 import streamlit as st
 
 from interface import cache
 
-COR_DESTAQUE = "#F0A35E"   # laranja dos slides: a opção recomendada
-COR_BASE = "#2EC4B6"       # verde-água dos slides: demais opções
+# Identidade visual: cores tiradas de assets/logo.png (as mesmas de .streamlit/config.toml).
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+LOGO = str(ASSETS / "logo.png")
+ICONE = str(ASSETS / "icone.png")
+
+COR_FUNDO = "#0D1F3C"      # azul-marinho do logo
+COR_CARD = "#1B2C48"
+COR_TEAL = "#2AC3B8"       # pino do logo
+COR_LARANJA = "#F1A25C"    # ponto do gráfico no pino
+COR_DESTAQUE = COR_LARANJA  # opção recomendada / em queda
+COR_BASE = COR_TEAL         # demais opções / em alta
+
+# Cada plataforma tem sempre a mesma cor em todos os gráficos.
+CORES_PLATAFORMA = {
+    "YouTube": "#2AC3B8", "Instagram": "#F1A25C", "TikTok": "#7FA6E0",
+    "Facebook": "#E4E8EF", "LinkedIn": "#B58BE0",
+}
+ESCALA_CALOR = [[0, COR_CARD], [1, COR_TEAL]]
 
 
 def barra_lateral() -> None:

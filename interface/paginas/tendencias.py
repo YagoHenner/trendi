@@ -37,9 +37,10 @@ with dir_:
     if alta.empty:
         st.info("Período curto demais para comparar.")
     else:
-        fig = px.bar(alta, x="crescimento_%", y="tendencia", orientation="h",
-                     color=alta["crescimento_%"] > 0,
-                     color_discrete_map={True: comum.COR_BASE, False: comum.COR_DESTAQUE},
-                     labels={"crescimento_%": "Variação (%)", "tendencia": ""})
+        alta["situacao"] = alta["crescimento_%"].gt(0).map({True: "Em alta", False: "Em queda"})
+        fig = px.bar(alta, x="crescimento_%", y="tendencia", orientation="h", color="situacao",
+                     color_discrete_map={"Em alta": comum.COR_BASE, "Em queda": comum.COR_DESTAQUE},
+                     labels={"crescimento_%": "Variação (%)", "tendencia": "", "situacao": ""})
+        fig.update_traces(hovertemplate="%{y}: %{x:+.1f}%<extra></extra>")
         fig.update_layout(showlegend=False, yaxis={"categoryorder": "total ascending"})
         st.plotly_chart(fig, width="stretch")
