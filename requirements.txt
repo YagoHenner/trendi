@@ -1,0 +1,7 @@
+streamlit>=1.40
+plotly>=5.20
+pandas>=2.2
+psycopg2-binary>=2.9.10
+python-dotenv>=1.0
+requests>=2.31
+pytrends>=4.9
