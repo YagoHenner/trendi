@@ -67,7 +67,11 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
 
 ## Ambiente
 
-- Python 3.14 testado (venv em `.venv`, fora do git). Dependências em `requirements.txt`.
+- Python **3.10 ou superior** é obrigatório (o código usa `X | None`); o 3.14 foi testado. O venv fica em `.venv`, fora do git. Dependências em `requirements.txt`.
+- macOS: o `python3` do sistema é o 3.9 e não serve, e o comando `python` não existe fora do venv.
+  O autor quer que tudo seja instalado pelo **Homebrew**: `brew install python@3.14` e depois `python3.14 -m venv .venv`.
+- Plugins do Claude Code usados pelo autor: i-have-adhd, visual-explainer, understand-anything e caveman. O archify ainda não foi instalado.
+  O understand-anything e o hook "always-on" do i-have-adhd precisam de Node ≥ 22 e pnpm ≥ 10 (`brew install node pnpm`).
 - Postgres: `docker compose up -d` (usuário, senha e banco: `trendi`). `.env` a partir de `.env.example`.
 - Rodar sem banco: `TRENDI_SEM_BANCO=1 streamlit run app.py`.
 - Rodar com banco: `python -m scripts.init_db` e depois `streamlit run app.py`.
@@ -85,6 +89,11 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
 - 2026-12-04: cadastro de usuário removido. Entraram perfis fictícios pré-carregados (coluna `usuario.pagina`) e o modo demo virou o padrão (`--real` para as APIs).
 - 2026-12-04: identidade visual do logo aplicada (tema em `.streamlit/config.toml`, `assets/logo.png` e `assets/icone.png`, `st.logo` no lugar do título "Trendi", cores fixas por plataforma, ajustes de hover, datas e valores vazios nas tabelas).
   Os 14 testes passam e o servidor sobe. **Falta o autor validar visualmente o novo tema no navegador** (reiniciar o `streamlit run` para recarregar o `config.toml`).
+- 2026-12-04: setup no MacBook do autor (Python 3.14, Node e pnpm via Homebrew; sem Docker). Os 14 testes passam e o app roda no modo sem banco.
+  O `requirements-dev.txt` passou a incluir `-r requirements.txt`, e o README ganhou a nota sobre a versão do Python.
+  `.claude/launch.json` sobe o app no painel de navegador do app Claude desktop.
+  O autor anotou mudanças para fazer depois. Pergunte quais são no início da próxima sessão.
+  O `/understand` (understand-anything) ainda não foi executado no projeto.
 
 ## Próximos passos
 
