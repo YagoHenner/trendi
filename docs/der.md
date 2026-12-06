@@ -2,6 +2,12 @@
 
 Fonte da verdade: [`dados/schema.sql`](../dados/schema.sql). O GitHub renderiza o diagrama abaixo.
 
+- **Dimensões**: `local`, `segmento`, `plataforma`, `origem` (fonte do dado; `simulado` marca dados de demonstração) e `tendencia` (assunto monitorado de um segmento).
+- **Fatos**: `adesao` (% de uso da plataforma no local), `ocorrencia` (popularidade de um assunto no mês) e `conteudo` (vídeos com visualizações, curtidas e comentários).
+- **Derivada**: `relevancia`, a nota calculada pelo ETL com os pesos padrão. Serve de histórico; o painel recalcula com os pesos do gestor.
+- `usuario` guarda os perfis fictícios de gestores. Não há cadastro.
+- `periodo_ref` é sempre o 1º dia do mês.
+
 ```mermaid
 erDiagram
     LOCAL      ||--o{ USUARIO     : "localiza"

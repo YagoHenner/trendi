@@ -26,8 +26,9 @@ Pipeline: YouTube Data API v3 + Google Trends (pytrends) → ETL Python/pandas (
 
 ## Arquitetura (clássica de SAD)
 
-O projeto é um **MVP** (produto mínimo viável). A organização segue os três subsistemas clássicos de um SAD,
-mais o pipeline de ingestão. Não use MVC: a camada de controllers foi removida de propósito.
+O projeto é um **MVP** (produto mínimo viável). O código segue os três componentes do SAD de Sprague e Carlson
+(dados, modelos e diálogo), mais o pipeline de ingestão. O motivo: testar as regras sem banco nem tela e trocar a fonte de dados sem mexer no resto.
+Não use MVC: a camada de controllers foi removida de propósito.
 Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL usa `dados` e `modelos`.
 `modelos` não importa nada do projeto.
 

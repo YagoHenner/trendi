@@ -14,7 +14,7 @@ A estrutura em quatro etapas (APIs → ETL → PostgreSQL → Streamlit) foi man
 | Plataformas | Só o YouTube tem dados por API. Instagram, TikTok, Facebook e LinkedIn não têm fonte aberta. | A adesão vem de `data/adesao.csv`, que pode ser preenchido com números de relatórios públicos. Os demais dados dessas plataformas são simulados e marcados como tal. |
 | Cota do YouTube | `search.list` custa 100 unidades (limite: 10.000/dia). | 20 termos × 1 busca = ~2.000 unidades por execução. Cron semanal. |
 | Usuários | Cadastro e login não agregam ao objetivo da disciplina. | Sem cadastro: perfis **fictícios** pré-carregados (`etl/catalogo.py`). O gestor escolhe um perfil, que define o local e o segmento. |
-| Organização do código | Os slides não mostravam como o código se organiza. | Arquitetura clássica de SAD: `dados/` (subsistema de dados), `modelos/` (base de modelos, pandas puro) e `interface/` (diálogo, Streamlit), mais o pipeline `etl/`. |
+| Organização do código | Os slides não mostravam como o código se organiza. | Componentes do SAD de Sprague e Carlson: `dados/` (SQL), `modelos/` (regras de decisão em pandas puro) e `interface/` (diálogo, Streamlit), mais o pipeline `etl/`. Assim as regras são testadas sem banco nem tela. |
 
 ## 2. Banco de dados (esboço)
 
@@ -39,4 +39,4 @@ O sistema responde a três perguntas do gestor:
 2. **Sobre o que falar?** Mostra os assuntos do segmento em alta: a média dos últimos N meses comparada à dos N meses anteriores.
 3. **Quando postar?** Mostra um mapa de calor do engajamento mediano por dia da semana e faixa de horário.
 
-Em resumo, o SAD é **orientado a dados** (ETL + consultas) e **orientado a modelo** (pontuação ponderada com simulação de pesos).
+Pela classificação de Power, o Trendi é ao mesmo tempo **orientado a dados** (consultas sobre fatos coletados pelo ETL) e **orientado a modelos** (pontuação ponderada com simulação de pesos).
