@@ -98,6 +98,12 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
 - 2026-12-06: README reescrito (arquitetura explicada pelo modelo de Sprague e Carlson, diagrama Mermaid). A main recebe só o README.
   Página Onde investir: ícones SVG próprios das plataformas (`assets/plataformas/`, `comum.ICONES_PLATAFORMA`) nos cartões, no gráfico e na tabela;
   🏆/🥈/🥉 para os três primeiros. Um CSS em `painel.py` impede que o Streamlit corte com reticências o nome no rótulo do `st.metric` quando há imagem.
+- 2026-12-06: página Tendências reorganizada. No topo fica uma frase objetiva com o N de meses num slider ao lado; abaixo, uma nuvem de palavras
+  (pacote `wordcloud`, imagem com fundo transparente e fonte DejaVu Sans do matplotlib) e depois os gráficos.
+  Cada segmento passou de 4 para 12 assuntos. O Trends real é consultado em lotes de 5 com termo-âncora (`extract.google_trends`), mas isso ainda não foi executado contra a API.
+  Tendências e Quando postar listam as plataformas na ordem do ranking de Onde investir, com 🏆/🥈/🥉 (`comum.radio_plataformas`).
+  Os pesos do what-if ficam em `st.session_state["pesos"]`, porque o Streamlit apaga o estado dos widgets ao trocar de página. Assim, valem nas três páginas.
+  Atenção: mudanças em `interface/comum.py` exigem reiniciar o `streamlit run`, porque só as páginas recarregam sozinhas.
 
 ## Próximos passos
 
