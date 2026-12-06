@@ -46,7 +46,7 @@ def gerar(tendencias: pd.DataFrame, plataformas: dict[str, int], locais: dict[st
     segundos = (agora - inicio).total_seconds()
 
     for tend in tendencias.itertuples():
-        forca_termo = rng.uniform(0.7, 1.1)
+        forca_termo = rng.uniform(0.45, 1.1)
         for plat, id_plat in plataformas.items():
             aff = AFINIDADE.get(tend.segmento, {}).get(plat, 0.5)
             inclinacao = rng.uniform(-2.5, 2.5)

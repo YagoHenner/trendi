@@ -32,7 +32,7 @@ def etapa_demo() -> None:
 
 
 def etapa_trends(pausa: float = 5.0) -> None:
-    """Interesse de busca no YouTube por segmento e local (5 termos por consulta)."""
+    """Interesse de busca no YouTube por segmento e local (lotes de 5 termos com âncora)."""
     id_plat = load.ids("plataforma")[catalogo.PLATAFORMA_YOUTUBE]
     id_origem = load.ids("origem")["Google Trends"]
     tendencias = _tendencias()

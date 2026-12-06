@@ -31,7 +31,31 @@ def youtube_videos(api_key: str, termo: str, max_resultados: int = 25, dias: int
     return videos.json().get("items", [])
 
 
-def google_trends(termos: list[str], geo: str, gprop: str = "youtube",
+def google_trends(termos: list[str], geo: str, gprop: str = "youtube", pausa: float = 5.0) -> pd.DataFrame:
+    """Interesse relativo de qualquer número de termos, em lotes de 5 (limite do Trends).
+
+    Cada lote repete o primeiro termo como âncora. Como o valor do Trends é relativo à consulta,
+    os lotes são reescalados pela âncora para ficarem comparáveis entre si.
+    """
+    if len(termos) <= 5:
+        return _trends_lote(termos, geo, gprop)
+    ancora, resto = termos[0], termos[1:]
+    partes, ref = [], None
+    for i in range(0, len(resto), 4):
+        lote = _trends_lote([ancora, *resto[i:i + 4]], geo, gprop).drop(columns="isPartial", errors="ignore")
+        time.sleep(pausa)  # evita bloqueio por excesso de requisições
+        if lote.empty or ancora not in lote:
+            continue
+        media = lote[ancora].mean()
+        if ref is None:  # o primeiro lote é a referência e mantém a âncora
+            ref = media
+            partes.append(lote)
+        elif media > 0:
+            partes.append((lote * (ref / media)).drop(columns=ancora))
+    return pd.concat(partes, axis=1) if partes else pd.DataFrame()
+
+
+def _trends_lote(termos: list[str], geo: str, gprop: str = "youtube",
                   periodo: str = "today 12-m", tentativas: int = 3) -> pd.DataFrame:
     """Interesse relativo (0-100) dos termos ao longo do tempo. gprop='youtube' = buscas no YouTube.
 

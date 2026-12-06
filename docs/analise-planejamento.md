@@ -10,9 +10,9 @@ A estrutura em quatro etapas (APIs → ETL → PostgreSQL → Streamlit) foi man
 |---|---|---|
 | Google Trends | Não existe API pública estável. A biblioteca `pytrends` não é oficial, foi arquivada e recebe bloqueio HTTP 429 com frequência. | Mantida, com novas tentativas e pausa entre chamadas. O **modo demo** (dados simulados) é o padrão, para a apresentação não depender da internet; a coleta real é opcional (`--real`). |
 | Granularidade de local | A API do YouTube filtra só por **país** (`regionCode`). O Trends chega a **estado** (`BR-SE`), não a cidade. | `local` passa a ter `codigo_geo`, e `cidade` vira opcional. `conteudo` (vídeos) não tem local. |
-| "Popularidade" do Trends | O valor é **relativo** (0–100) dentro de cada consulta, não é volume absoluto. | Termos do mesmo segmento são consultados juntos (até 5), para serem comparáveis entre si. |
+| "Popularidade" do Trends | O valor é **relativo** (0–100) dentro de cada consulta, não é volume absoluto. | Termos do mesmo segmento são consultados em lotes de 5 que repetem um termo-âncora; cada lote é reescalado pela âncora para ficar comparável aos outros. |
 | Plataformas | Só o YouTube tem dados por API. Instagram, TikTok, Facebook e LinkedIn não têm fonte aberta. | A adesão vem de `data/adesao.csv`, que pode ser preenchido com números de relatórios públicos. Os demais dados dessas plataformas são simulados e marcados como tal. |
-| Cota do YouTube | `search.list` custa 100 unidades (limite: 10.000/dia). | 20 termos × 1 busca = ~2.000 unidades por execução. Cron semanal. |
+| Cota do YouTube | `search.list` custa 100 unidades (limite: 10.000/dia). | 60 termos (12 por segmento) × 1 busca = ~6.000 unidades por execução. Cron semanal. |
 | Usuários | Cadastro e login não agregam ao objetivo da disciplina. | Sem cadastro: perfis **fictícios** pré-carregados (`etl/catalogo.py`). O gestor escolhe um perfil, que define o local e o segmento. |
 | Organização do código | Os slides não mostravam como o código se organiza. | Componentes do SAD de Sprague e Carlson: `dados/` (SQL), `modelos/` (regras de decisão em pandas puro) e `interface/` (diálogo, Streamlit), mais o pipeline `etl/`. Assim as regras são testadas sem banco nem tela. |
 
