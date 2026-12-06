@@ -35,10 +35,22 @@ if ranking.empty:
 st.success(relevancia.recomendar(ranking))
 
 periodo = ranking["periodo_ref"].iloc[0]
+PREMIOS = ["🏆", "🥈", "🥉"]  # 1º, 2º e 3º lugares
+icones = comum.ICONES_PLATAFORMA
+
+# Com ícone no rótulo, o Streamlit dimensiona a coluna do nome antes de a imagem
+# carregar e corta o texto com reticências. Aqui o nome ocupa a largura do cartão.
+st.html("""<style>
+[data-testid="stMetricLabel"] { grid-template-columns: minmax(0, 1fr) auto !important; }
+[data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"] { width: 100% !important; }
+</style>""")
+
 cols = st.columns(min(len(ranking), 5))
-for col, linha in zip(cols, ranking.itertuples()):
+for i, (col, linha) in enumerate(zip(cols, ranking.itertuples())):
     delta = None if pd.isna(linha.variacao) else f"{linha.variacao:+.1f}"
-    col.metric(linha.plataforma, f"{linha.pontuacao:.0f}", delta)
+    rotulo = f"![]({icones[linha.plataforma]}) {linha.plataforma}" if linha.plataforma in icones else linha.plataforma
+    valor = f"{linha.pontuacao:.0f}" + (f" {PREMIOS[i]}" if i < len(PREMIOS) else "")
+    col.metric(rotulo, valor, delta)
 st.caption(f"Relevância 0–100 · referência: {periodo:%m/%Y} · variação em relação ao mês anterior")
 
 with st.expander("Como a nota é calculada"):
@@ -61,8 +73,20 @@ with esq:
     cores = [comum.COR_DESTAQUE if i == 0 else comum.COR_BASE for i in range(len(ranking))]
     fig = px.bar(ranking, x="plataforma", y="pontuacao", text="pontuacao",
                  labels={"plataforma": "", "pontuacao": "Relevância"})
-    fig.update_traces(marker_color=cores, texttemplate="%{text:.0f}", textposition="outside")
-    fig.update_yaxes(range=[0, 105])
+    # Rótulos maiores com troféu e medalhas à direita; o líder ganha negrito e fonte um pouco maior.
+    rotulos = [f"{p:.0f} {PREMIOS[i]}" if i < len(PREMIOS) else f"{p:.0f}"
+               for i, p in enumerate(ranking["pontuacao"])]
+    rotulos[0] = f"<b>{rotulos[0]}</b>"
+    tamanhos = [20 if i == 0 else 16 for i in range(len(ranking))]
+    fig.update_traces(marker_color=cores, text=rotulos, texttemplate="%{text}", textposition="outside",
+                      textfont_size=tamanhos, cliponaxis=False)
+    fig.update_yaxes(range=[0, 108])
+    # Ícone da plataforma logo acima do nome, entre o eixo e o rótulo.
+    for nome in ranking["plataforma"]:
+        if nome in icones:
+            fig.add_layout_image(source=icones[nome], xref="x", yref="paper", x=nome, y=-0.02,
+                                 sizex=0.4, sizey=0.09, xanchor="center", yanchor="top")
+    fig.update_xaxes(ticklabelstandoff=34)
     st.plotly_chart(fig, width="stretch")
 
 with dir_:
@@ -70,7 +94,10 @@ with dir_:
     detalhe = ranking.set_index("plataforma")[["nota_adesao", "nota_interesse", "nota_engajamento", "pontuacao"]]
     detalhe.columns = ["Adesão", "Interesse", "Engajamento", "Relevância"]
     detalhe.index.name = "Plataforma"
-    st.dataframe(detalhe.map(lambda v: "—" if pd.isna(v) else f"{v:.1f}"), width="stretch")
+    tabela = detalhe.map(lambda v: "—" if pd.isna(v) else f"{v:.1f}").reset_index()
+    tabela.insert(0, "Ícone", tabela["Plataforma"].map(icones))
+    st.dataframe(tabela, width="stretch", hide_index=True,
+                 column_config={"Ícone": st.column_config.ImageColumn("", width=40)})
     st.caption("— = critério sem dado; o peso dele é redistribuído.")
     st.download_button(
         "Baixar ranking (CSV)", detalhe.round(1).to_csv().encode("utf-8"),

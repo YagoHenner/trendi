@@ -1,4 +1,5 @@
 """Elementos compartilhados entre as páginas: contexto do gestor na barra lateral."""
+import base64
 from pathlib import Path
 
 import streamlit as st
@@ -23,6 +24,18 @@ CORES_PLATAFORMA = {
     "Facebook": "#E4E8EF", "LinkedIn": "#B58BE0",
 }
 ESCALA_CALOR = [[0, COR_CARD], [1, COR_TEAL]]
+
+
+def _svg_data_uri(caminho: Path) -> str:
+    return "data:image/svg+xml;base64," + base64.b64encode(caminho.read_bytes()).decode()
+
+
+# Ícone de cada plataforma (assets/plataformas/<nome>.svg) como data URI,
+# para usar em rótulos Markdown, tabelas e imagens do Plotly.
+ICONES_PLATAFORMA = {
+    nome: _svg_data_uri(ASSETS / "plataformas" / f"{nome.lower()}.svg")
+    for nome in CORES_PLATAFORMA
+}
 
 
 def barra_lateral() -> None:
