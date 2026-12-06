@@ -20,7 +20,7 @@ if series.empty:
     st.info("Sem ocorrências coletadas para este local/segmento.")
     st.stop()
 
-plataforma = st.radio("Plataforma", sorted(series["plataforma"].unique()), horizontal=True)
+plataforma = comum.radio_plataformas(series["plataforma"].unique(), id_local, id_segmento)
 
 # Frase que explica a comparação; o N dela é ajustado no slider ao lado.
 frase, ajuste = st.columns([3, 1], vertical_alignment="center")

@@ -15,12 +15,17 @@ id_local, id_segmento = comum.contexto()
 with st.expander("Pesos dos critérios (simulação)", expanded=False):
     st.caption("Altere a importância de cada critério e veja como a recomendação muda. "
                "Os pesos são normalizados automaticamente.")
+    # O Streamlit apaga o estado dos widgets ao trocar de página. Os pesos ficam guardados em
+    # session_state["pesos"] para valerem também em Tendências e voltarem iguais a esta página.
+    salvos = st.session_state.get("pesos", PESOS_PADRAO)
+    for criterio in PESOS_PADRAO:
+        st.session_state.setdefault(f"peso_{criterio}", salvos[criterio])
     c1, c2, c3 = st.columns(3)
-    pesos = {
-        "adesao": c1.slider("Adesão da plataforma no local", 0.0, 1.0, PESOS_PADRAO["adesao"], 0.05),
-        "interesse": c2.slider("Interesse pelos assuntos do segmento", 0.0, 1.0, PESOS_PADRAO["interesse"], 0.05),
-        "engajamento": c3.slider("Engajamento dos conteúdos", 0.0, 1.0, PESOS_PADRAO["engajamento"], 0.05),
-    }
+    c1.slider("Adesão da plataforma no local", 0.0, 1.0, step=0.05, key="peso_adesao")
+    c2.slider("Interesse pelos assuntos do segmento", 0.0, 1.0, step=0.05, key="peso_interesse")
+    c3.slider("Engajamento dos conteúdos", 0.0, 1.0, step=0.05, key="peso_engajamento")
+    pesos = {criterio: st.session_state[f"peso_{criterio}"] for criterio in PESOS_PADRAO}
+    st.session_state["pesos"] = pesos
 
 if sum(pesos.values()) == 0:
     st.warning("Defina ao menos um peso maior que zero.")
@@ -35,7 +40,7 @@ if ranking.empty:
 st.success(relevancia.recomendar(ranking))
 
 periodo = ranking["periodo_ref"].iloc[0]
-PREMIOS = ["🏆", "🥈", "🥉"]  # 1º, 2º e 3º lugares
+PREMIOS = comum.PREMIOS
 icones = comum.ICONES_PLATAFORMA
 
 # Com ícone no rótulo, o Streamlit dimensiona a coluna do nome antes de a imagem

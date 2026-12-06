@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from interface import cache
+from modelos import relevancia
 
 # Identidade visual: cores tiradas de assets/logo.png (as mesmas de .streamlit/config.toml).
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -24,6 +25,7 @@ CORES_PLATAFORMA = {
     "Facebook": "#E4E8EF", "LinkedIn": "#B58BE0",
 }
 ESCALA_CALOR = [[0, COR_CARD], [1, COR_TEAL]]
+PREMIOS = ["🏆", "🥈", "🥉"]  # 1º, 2º e 3º lugares do ranking
 
 
 def _svg_data_uri(caminho: Path) -> str:
@@ -81,3 +83,26 @@ def contexto() -> tuple[int, int]:
 
 def subtitulo() -> None:
     st.caption(f"{st.session_state['nome_segmento']} · {st.session_state['nome_local']}")
+
+
+def ordem_plataformas(id_local: int, id_segmento: int) -> list[str]:
+    """Plataformas na ordem do ranking de Onde investir, com os pesos escolhidos lá (ou os padrão)."""
+    pesos = st.session_state.get("pesos", relevancia.PESOS_PADRAO)
+    if sum(pesos.values()) == 0:
+        pesos = relevancia.PESOS_PADRAO
+    hist = relevancia.calcular(cache.criterios(id_local, id_segmento), pesos)
+    return relevancia.ranking(hist)["plataforma"].tolist() if not hist.empty else []
+
+
+def rotulo_premio(nome: str, ordem: list[str]) -> str:
+    """Nome da plataforma com 🏆/🥈/🥉 conforme a posição no ranking."""
+    pos = ordem.index(nome) if nome in ordem else len(PREMIOS)
+    return f"{nome} {PREMIOS[pos]}" if pos < len(PREMIOS) else nome
+
+
+def radio_plataformas(disponiveis, id_local: int, id_segmento: int) -> str:
+    """Seletor de plataforma na ordem do ranking de Onde investir, com 🏆/🥈/🥉; as sem nota vão para o fim."""
+    ordem = ordem_plataformas(id_local, id_segmento)
+    opcoes = [p for p in ordem if p in set(disponiveis)] + sorted(set(disponiveis) - set(ordem))
+    return st.radio("Plataforma (ordem do ranking de Onde investir)", opcoes, horizontal=True,
+                    format_func=lambda p: rotulo_premio(p, ordem))

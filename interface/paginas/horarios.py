@@ -7,14 +7,14 @@ from modelos import horarios
 
 st.title("Quando postar")
 comum.subtitulo()
-_, id_segmento = comum.contexto()
+id_local, id_segmento = comum.contexto()
 
 conteudos = horarios.preparar(cache.conteudos(id_segmento))
 if conteudos.empty:
     st.info("Sem conteúdos coletados para este segmento.")
     st.stop()
 
-plataforma = st.radio("Plataforma", sorted(conteudos["plataforma"].unique()), horizontal=True)
+plataforma = comum.radio_plataformas(conteudos["plataforma"].unique(), id_local, id_segmento)
 df = conteudos[conteudos["plataforma"] == plataforma]
 
 mapa = horarios.mapa(df)
