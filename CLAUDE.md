@@ -95,6 +95,9 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
   `.claude/launch.json` sobe o app no painel de navegador do app Claude desktop.
   O autor anotou mudanças para fazer depois. Pergunte quais são no início da próxima sessão.
   O `/understand` (understand-anything) ainda não foi executado no projeto.
+- 2026-12-06: README reescrito (arquitetura explicada pelo modelo de Sprague e Carlson, diagrama Mermaid). A main recebe só o README.
+  Página Onde investir: ícones SVG próprios das plataformas (`assets/plataformas/`, `comum.ICONES_PLATAFORMA`) nos cartões, no gráfico e na tabela;
+  🏆/🥈/🥉 para os três primeiros. Um CSS em `painel.py` impede que o Streamlit corte com reticências o nome no rótulo do `st.metric` quando há imagem.
 
 ## Próximos passos
 
