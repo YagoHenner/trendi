@@ -18,6 +18,7 @@ paginas = st.navigation([
     st.Page("interface/paginas/painel.py", title="Onde investir", icon=":material/target:"),
     st.Page("interface/paginas/tendencias.py", title="Tendências", icon=":material/trending_up:"),
     st.Page("interface/paginas/horarios.py", title="Quando postar", icon=":material/schedule:"),
+    st.Page("interface/paginas/plano.py", title="Plano da semana", icon=":material/event_note:"),
     st.Page("interface/paginas/fontes.py", title="Dados e ETL", icon=":material/database:"),
 ])
 

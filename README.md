@@ -8,6 +8,9 @@ A partir de dados de uso das plataformas, buscas no Google Trends e vídeos do Y
 | Em qual plataforma investir? | Onde investir | Ranking por nota de relevância (0–100). Os pesos são ajustáveis na tela (análise *what-if*). |
 | Sobre o que falar? | Tendências | Assuntos do segmento em alta: média dos últimos N meses contra a dos N anteriores (N ajustável, padrão 3). |
 | Quando postar? | Quando postar | Mapa de calor do engajamento mediano por dia da semana e faixa de 3 horas. |
+| O que fazer nesta semana? | Plano da semana | Junta as três respostas numa agenda de posts (plataforma, dia, horário e assunto), com download. |
+
+Cada recomendação vem com um **grau de confiança** (forte, moderada ou empate técnico), calculado pela vantagem do líder sobre o 2º colocado e pelos critérios com dado.
 
 A página **Perfil** escolhe um gestor fictício, que define o local e o segmento analisados.
 A página **Dados e ETL** mostra a origem de cada dado e se ele é simulado.
@@ -103,7 +106,7 @@ Assim, uma plataforma sem coleta de vídeos não fica com nota zero.
 app.py              entrada do Streamlit (registra as páginas)
 config.py           variáveis de ambiente
 dados/              conexao.py, dimensoes.py, fatos.py, memoria.py, schema.sql
-modelos/            relevancia.py, tendencias.py, horarios.py
+modelos/            relevancia.py, tendencias.py, horarios.py, plano.py
 interface/          cache.py, comum.py, paginas/
 etl/                catalogo.py, extract.py, transform.py, load.py, demo.py, run_etl.py
 scripts/init_db.py  recria o esquema e carrega o modo demo

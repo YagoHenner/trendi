@@ -22,6 +22,8 @@ SAD para administradores de páginas em redes sociais. Ele responde a três perg
 2. **Sobre o que falar?** Assuntos do segmento em alta.
 3. **Quando postar?** Mapa de calor do engajamento por dia/horário.
 
+A página **Plano da semana** junta as três respostas numa agenda de posts pronta. É o valor agregado do MVP: o sistema entrega a decisão, não só gráficos.
+
 Pipeline: YouTube Data API v3 + Google Trends (pytrends) → ETL Python/pandas (cron) → PostgreSQL → Streamlit + Plotly.
 
 ## Arquitetura (clássica de SAD)
@@ -40,6 +42,7 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
   - `relevancia.py`: **regra central**. Faz a média ponderada de adesão, interesse e engajamento (0..100); um critério sem dado tem o peso redistribuído. Também tem `ranking` e `recomendar`.
   - `tendencias.py`: `em_alta`, que compara os últimos N meses com os N anteriores.
   - `horarios.py`: `preparar`, `mapa` e `melhor_janela` (engajamento por dia e faixa de horário).
+  - `plano.py`: `confianca` (forte/moderada/empate, pela vantagem do líder e pelos critérios com dado), `distribuir_posts` (corte de 75% da nota do líder; o resto é proporcional à vantagem sobre o corte), `montar` (agenda) e `em_texto`.
 - `interface/` — **subsistema de diálogo** (Streamlit).
   - `app.py` registra `interface/paginas/*.py` via `st.navigation`.
   - `cache.py`: leituras de `dados` com `st.cache_data`.
@@ -104,11 +107,14 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
   Tendências e Quando postar listam as plataformas na ordem do ranking de Onde investir, com 🏆/🥈/🥉 (`comum.radio_plataformas`).
   Os pesos do what-if ficam em `st.session_state["pesos"]`, porque o Streamlit apaga o estado dos widgets ao trocar de página. Assim, valem nas três páginas.
   Atenção: mudanças em `interface/comum.py` exigem reiniciar o `streamlit run`, porque só as páginas recarregam sozinhas.
+- 2026-12-09: o objetivo final é um **vídeo de demonstração de 6 a 10 minutos**. Testar com PostgreSQL real deixou de ser necessário.
+  Para dar valor agregado claro ao MVP, entraram a página **Plano da semana** (`interface/paginas/plano.py` + `modelos/plano.py`) e o **grau de confiança** da recomendação (`comum.aviso_confianca`), mostrado em Onde investir e no Plano.
+  O plano usa `comum.ranking_atual`, que respeita os pesos do what-if. São 18 testes.
 
 ## Próximos passos
 
-0. Validar o tema visual no navegador e ajustar o que o autor apontar.
-1. Subir o Postgres, rodar `python -m scripts.init_db` e validar SQL e telas de ponta a ponta.
+0. Validar no navegador a página Plano da semana e o aviso de confiança.
+1. (Opcional, fora do escopo do vídeo) Subir o Postgres, rodar `python -m scripts.init_db` e validar SQL e telas de ponta a ponta.
 2. (Opcional) Obter `YOUTUBE_API_KEY` e testar `python -m etl.run_etl --real`.
 3. Preencher `data/adesao.csv` com dados de relatório real (ex.: DataReportal / Digital Brazil).
 4. Lacuna conhecida: a tabela `relevancia` é gravada pelo ETL, mas a interface não a lê (o painel recalcula com os pesos do gestor). Ela serve de histórico e para consultas SQL.

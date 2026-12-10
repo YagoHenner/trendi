@@ -5,7 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-PAGINAS = ["perfil", "painel", "tendencias", "horarios", "fontes"]
+PAGINAS = ["perfil", "painel", "tendencias", "horarios", "plano", "fontes"]
 
 
 @pytest.fixture

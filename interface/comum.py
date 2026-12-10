@@ -2,10 +2,11 @@
 import base64
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
 from interface import cache
-from modelos import relevancia
+from modelos import plano, relevancia
 
 # Identidade visual: cores tiradas de assets/logo.png (as mesmas de .streamlit/config.toml).
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -85,13 +86,30 @@ def subtitulo() -> None:
     st.caption(f"{st.session_state['nome_segmento']} · {st.session_state['nome_local']}")
 
 
-def ordem_plataformas(id_local: int, id_segmento: int) -> list[str]:
-    """Plataformas na ordem do ranking de Onde investir, com os pesos escolhidos lá (ou os padrão)."""
+def ranking_atual(id_local: int, id_segmento: int) -> pd.DataFrame:
+    """Ranking de Onde investir com os pesos escolhidos lá (ou os padrão)."""
     pesos = st.session_state.get("pesos", relevancia.PESOS_PADRAO)
     if sum(pesos.values()) == 0:
         pesos = relevancia.PESOS_PADRAO
     hist = relevancia.calcular(cache.criterios(id_local, id_segmento), pesos)
-    return relevancia.ranking(hist)["plataforma"].tolist() if not hist.empty else []
+    return relevancia.ranking(hist)
+
+
+def ordem_plataformas(id_local: int, id_segmento: int) -> list[str]:
+    """Plataformas na ordem do ranking de Onde investir."""
+    ranking = ranking_atual(id_local, id_segmento)
+    return ranking["plataforma"].tolist() if not ranking.empty else []
+
+
+def aviso_confianca(ranking: pd.DataFrame) -> None:
+    """Mostra a força da recomendação (forte, moderada ou empate técnico)."""
+    nivel, texto = plano.confianca(ranking)
+    if nivel == "forte":
+        st.info(f"**Recomendação forte.** {texto}", icon=":material/verified:")
+    elif nivel == "moderada":
+        st.info(f"**Recomendação moderada.** {texto}", icon=":material/info:")
+    else:
+        st.warning(f"**Recomendação fraca.** {texto}", icon=":material/balance:")
 
 
 def rotulo_premio(nome: str, ordem: list[str]) -> str:

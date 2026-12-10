@@ -38,6 +38,7 @@ if ranking.empty:
     st.stop()
 
 st.success(relevancia.recomendar(ranking))
+comum.aviso_confianca(ranking)
 
 periodo = ranking["periodo_ref"].iloc[0]
 PREMIOS = comum.PREMIOS
