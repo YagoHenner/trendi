@@ -1,0 +1,25 @@
+# Tema baseado nas cores do logo (assets/logo.png).
+[theme]
+base = "dark"
+primaryColor = "#2AC3B8"              # teal do pino
+backgroundColor = "#0D1F3C"           # azul-marinho do fundo do logo
+secondaryBackgroundColor = "#1B2C48"  # cards, inputs
+textColor = "#F1F5FA"                 # branco do texto "Trendi"
+linkColor = "#2AC3B8"
+borderColor = "#2A3A54"
+dataframeHeaderBackgroundColor = "#1B2C48"
+baseRadius = "0.6rem"
+showSidebarBorder = true
+greenColor = "#2AC3B8"
+orangeColor = "#F1A25C"
+blueColor = "#7FA6E0"
+chartCategoricalColors = ["#2AC3B8", "#F1A25C", "#7FA6E0", "#E4E8EF", "#B58BE0", "#F2D16B", "#5FD38D"]
+chartSequentialColors = ["#1B2C48", "#1D3D54", "#1E4E61", "#205E6D", "#226F7A", "#238086", "#259193", "#27A19F", "#28B2AC", "#2AC3B8"]
+
+[theme.sidebar]
+# Mesmo fundo do logo, para a imagem se fundir à barra lateral.
+backgroundColor = "#0D1F3C"
+secondaryBackgroundColor = "#1B2C48"
+
+[client]
+toolbarMode = "minimal"
