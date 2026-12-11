@@ -110,6 +110,9 @@ Fluxo de dependência: `interface → modelos` e `interface → dados`. O ETL us
 - 2026-12-09: o objetivo final é um **vídeo de demonstração de 6 a 10 minutos**. Testar com PostgreSQL real deixou de ser necessário.
   Para dar valor agregado claro ao MVP, entraram a página **Plano da semana** (`interface/paginas/plano.py` + `modelos/plano.py`) e o **grau de confiança** da recomendação (`comum.aviso_confianca`), mostrado em Onde investir e no Plano.
   O plano usa `comum.ranking_atual`, que respeita os pesos do what-if. São 18 testes.
+- 2026-12-11: **v1.0.0 lançada**. A `development` foi mesclada na `main` (merge `0a4c0ba`), com tag `v1.0.0` e release no GitHub.
+  A partir daqui, a `main` deixa de receber só o README: ela guarda as versões lançadas, e o desenvolvimento continua na `development`.
+  A `main` tem regra de proteção ("Changes must be made through a pull request"). O push direto passou porque o autor tem permissão de contornar a regra; o ideal é usar PR nas próximas versões.
 
 ## Próximos passos
 
